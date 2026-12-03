@@ -30,9 +30,9 @@ def initialize_camera():
     
 def apply_camera_settings(camera, exposure_duration):
     if exposure_duration <= (1 /30):
-        fps = 30
+        fps = int(30)
     else:
-        fps = np.floor(1 / (exposure_duration * 2))
+        fps = int(np.floor(1 / (exposure_duration * 2)))
 
     camera.set_controls(
         {
