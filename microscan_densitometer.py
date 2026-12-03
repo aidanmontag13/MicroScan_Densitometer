@@ -72,7 +72,8 @@ def capture_image(camera, samples=1):
     for sample in range(samples):
         image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
 
-        frame = camera.capture_array("raw")
+        request = camera.capture_request()
+        frame = request.make_array("raw").view(np.uint16).copy()
 
         timestamps.append(time.time())
 
