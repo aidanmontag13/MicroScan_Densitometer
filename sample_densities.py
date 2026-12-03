@@ -27,13 +27,12 @@ def main():
     args = parser.parse_args()
 
     if not args.filename:
-        timestamp = datetime.now().strftime("%d, %H:%M:%S")
-        filename = "measurement" + timestamp
+        filename = datetime.now().strftime("measurement_%Y-%m-%d_%H-%M-%S.csv")
 
     else:
         filename = args.filename
     
-    camera = md.find_arducam_camera
+    camera = md.initialize_camera()
 
     if not args.test_duration:
         md.measure_single_density(filename, camera)
