@@ -78,6 +78,8 @@ def capture_image(camera, samples=1):
 
         image = frame.astype(np.float32) / 4096
 
+        print("image shape", image.shape)
+
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
 
