@@ -25,7 +25,7 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    apply_camera_settings(camera, (1/48))
+    camera = apply_camera_settings(camera, (1/48))
     camera.start()
     
 def apply_camera_settings(camera, exposure_duration):
@@ -49,6 +49,8 @@ def apply_camera_settings(camera, exposure_duration):
             "FrameRate": fps,
             }
         )
+
+    return camera
 
 def linearize_frame(frame):
 
