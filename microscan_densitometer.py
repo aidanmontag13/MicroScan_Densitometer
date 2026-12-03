@@ -77,7 +77,7 @@ def capture_image(camera, samples=1):
 
         timestamps.append(time.time())
 
-        image = frame[:,:,2].astype(np.float32) / 255
+        image = frame[:,:,2].astype(np.float32) / 4096
 
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
