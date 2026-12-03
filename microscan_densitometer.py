@@ -25,8 +25,10 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    camera = apply_camera_settings(camera, (1/48))
+    apply_camera_settings(camera, (1/48))
     camera.start()
+
+    return camera
     
 def apply_camera_settings(camera, exposure_duration):
     # convert seconds to microseconds for the camera control
@@ -49,8 +51,6 @@ def apply_camera_settings(camera, exposure_duration):
             "FrameRate": fps,
             }
         )
-
-    return camera
 
 def linearize_frame(frame):
 
@@ -234,7 +234,7 @@ def calibrate_densitometer(camera):
 
     well_names = read_well_names() #read well names
 
-    apply_camera_settings(camera, WELL_DETECTION_EXPOSURE) # apply camera settings
+    #apply_camera_settings(camera, WELL_DETECTION_EXPOSURE) # apply camera settings
     image = capture_image(camera, samples=30) # capture calibration image
     visulize_image(image)
 
@@ -244,7 +244,7 @@ def calibrate_densitometer(camera):
 
     visualize_centers(image, well_centers)
 
-    apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE) # apply camera settings
+    #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE) # apply camera settings
     image = capture_image(camera, samples=30) # capture calibration image
     visulize_image(image)
 
@@ -265,7 +265,7 @@ def write_measurement_csv(filename, well_names, densities_list, timestamp_list):
 
 def measure_single_density(filename, camera):
 
-    apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
+    #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
 
     well_names, well_centers, calibration_values = read_calibration_csv()
 
@@ -275,7 +275,7 @@ def measure_single_density(filename, camera):
 
 def measure_densities_over_time(filename, camera, duration, sample_interval):
 
-    apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
+    #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
 
     duration = duration * 60 # convert from minutes to seconds
     sample_interval = sample_interval * 60
