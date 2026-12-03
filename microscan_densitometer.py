@@ -73,6 +73,7 @@ def capture_image(camera, samples=1):
 
         print(f"Capturing sample {sample + 1}/{samples}...")
         request = camera.capture_request()
+        
         try:
             frame = request.make_array("raw").view(np.uint16).copy()
         finally:
