@@ -72,12 +72,11 @@ def capture_image(camera, samples=1):
     for sample in range(samples):
         image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
 
-        request = camera.capture_request()
-        frame = request.make_array("main")
+        frame = camera.capture_array("raw")
 
         timestamps.append(time.time())
 
-        image = frame[:,:,2].astype(np.float32) / 4096
+        image = frame.astype(np.float32) / 4096
 
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
