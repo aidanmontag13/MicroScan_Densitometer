@@ -4,6 +4,7 @@ import csv
 import time
 
 import cv2
+from requests import request
 
 from picamera2 import Picamera2
 from libcamera import controls
@@ -67,16 +68,15 @@ def capture_image(camera, samples=1):
 
     denoised_image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
 
-    timestamps = []
-
     for sample in range(samples):
         image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
 
         print(f"Capturing sample {sample + 1}/{samples}...")
         request = camera.capture_request()
-        frame = request.make_array("raw").view(np.uint16).copy()
-
-        timestamps.append(time.time())
+        try:
+            frame = request.make_array("raw").view(np.uint16).copy()
+        finally:
+            request.release()
 
         image = frame.astype(np.float32) / 4096
 
