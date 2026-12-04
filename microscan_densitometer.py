@@ -9,8 +9,8 @@ from requests import request
 from picamera2 import Picamera2
 
     
-SENSOR_WIDTH = 2592
-SENSOR_HEIGHT = 1944
+SENSOR_WIDTH = int(2592 / 2)
+SENSOR_HEIGHT = int(1944 / 2)
 
 WELL_DETECTION_EXPOSURE = -4
 WELL_SAMPLE_EXPOSURE = -3
@@ -57,10 +57,10 @@ def apply_camera_settings(camera, exposure_duration):
 
 def capture_image(camera, samples=1):
 
-    denoised_image = np.zeros((SENSOR_HEIGHT / 2, SENSOR_WIDTH / 2), np.float32)
+    denoised_image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
 
     for sample in range(samples):
-        image = np.zeros((SENSOR_HEIGHT / 2, SENSOR_WIDTH / 2), np.float32)
+        image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
 
         print(f"Capturing sample {sample + 1}/{samples}...")
         request = camera.capture_request()
