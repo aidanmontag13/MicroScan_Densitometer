@@ -26,7 +26,7 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    apply_camera_settings(camera, (1))
+    apply_camera_settings(camera, (0.5))
     camera.start()
 
     return camera
