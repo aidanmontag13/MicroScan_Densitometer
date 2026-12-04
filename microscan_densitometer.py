@@ -197,7 +197,7 @@ def calculate_densities(samples, calibration_values):
     return densities
 
 def sample_densities(well_centers, calibration_values):
-    camera = initialize_camera(2) #initialize camera with detection exposure
+    camera = initialize_camera(1) #initialize camera with detection exposure
     
     image = capture_image(camera, samples=5) # capture calibration image
 
@@ -261,7 +261,7 @@ def calibrate_densitometer():
 
     well_centers = find_well_centers(image) #locate well centers
 
-    camera =initialize_camera(2) #initialize camera with detection exposure
+    camera =initialize_camera(1) #initialize camera with detection exposure
     image = capture_image(camera, samples=5) # capture calibration image
     camera.stop()
     camera.close()
