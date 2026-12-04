@@ -25,7 +25,7 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    apply_camera_settings(camera, (1/30))
+    apply_camera_settings(camera, (0.5))
     camera.start()
 
     return camera
@@ -37,7 +37,7 @@ def apply_camera_settings(camera, exposure_duration):
     if exposure_duration <= (1 /30):
         fps = int(30)
     else:
-        fps = int(np.floor(1 / (exposure_duration * 2)))
+        fps = int(np.floor(1 / (exposure_duration)))
 
     camera.set_controls(
         {
@@ -50,16 +50,6 @@ def apply_camera_settings(camera, exposure_duration):
             "FrameRate": fps,
             }
         )
-
-def linearize_frame(frame):
-
-    linear_frame = np.where(
-        frame <= 0.04045,
-        frame / 12.92,
-        np.power(np.maximum(frame + 0.055, 0.0) / 1.055, 2.4)
-    )
-
-    return linear_frame
 
 
 def capture_image(camera, samples=1):
@@ -95,8 +85,6 @@ def capture_image(camera, samples=1):
 
     cv2.imwrite("image.png", (main).astype(np.uint8))
     cv2.imwrite("image_raw.png", (image * 255).astype(np.uint8))
-
-    denoised_image = linearize_frame(denoised_image)
 
     return denoised_image
 
