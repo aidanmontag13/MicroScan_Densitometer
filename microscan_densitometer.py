@@ -197,8 +197,12 @@ def calculate_densities(samples, calibration_values):
     return densities
 
 def sample_densities(camera, well_centers, calibration_values):
+    camera = initialize_camera(1) #initialize camera with detection exposure
     
-    image = capture_image(camera, samples=30) # capture calibration image
+    image = capture_image(camera, samples=5) # capture calibration image
+
+    camera.stop()
+    camera.close()
     
     well_values = sample_wells(image, well_centers) #Sample values from each center
 
@@ -279,17 +283,17 @@ def write_measurement_csv(filename, well_names, densities_list, timestamp_list):
         for well_name, densities in zip(well_names, zip(*densities_list)):
             writer.writerow([well_name] + list(densities))
 
-def measure_single_density(filename, camera):
+def measure_single_density(filename):
 
     #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
 
     well_names, well_centers, calibration_values = read_calibration_csv()
 
-    densities = sample_densities(camera, well_centers, calibration_values)
+    densities = sample_densities(well_centers, calibration_values)
 
     write_measurement_csv(filename, well_names, [densities])
 
-def measure_densities_over_time(filename, camera, duration, sample_interval):
+def measure_densities_over_time(filename, duration, sample_interval):
 
     #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
 

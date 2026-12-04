@@ -31,14 +31,13 @@ def main():
 
     else:
         filename = args.filename
-    
-    camera = md.initialize_camera()
+
 
     if not args.test_duration:
-        md.measure_single_density(filename, camera)
+        md.measure_single_density(filename)
 
     else:
-        md.measure_densities_over_time(filename, camera, args.test_duration, args.sample_interval)
+        md.measure_densities_over_time(filename, args.test_duration, args.sample_interval)
 
 if __name__ == "__main__":
     main()
