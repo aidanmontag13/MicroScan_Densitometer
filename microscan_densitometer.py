@@ -26,7 +26,7 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    apply_camera_settings(camera, (1/48))
+    apply_camera_settings(camera, (1))
     camera.start()
 
     return camera
@@ -238,7 +238,7 @@ def calibrate_densitometer(camera):
     well_names = read_well_names() #read well names
 
     #apply_camera_settings(camera, WELL_DETECTION_EXPOSURE) # apply camera settings
-    image = capture_image(camera, samples=10) # capture calibration image
+    image = capture_image(camera, samples=1) # capture calibration image
     #visulize_image(image)
 
     print("image mean", np.mean(image))
@@ -250,7 +250,7 @@ def calibrate_densitometer(camera):
     #visualize_centers(image, well_centers)
 
     #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE) # apply camera settings
-    image = capture_image(camera, samples=30) # capture calibration image
+    image = capture_image(camera, samples=1) # capture calibration image
     #visulize_image(image)
 
     print("image mean", np.mean(image))
