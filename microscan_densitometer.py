@@ -79,7 +79,7 @@ def capture_image(camera, samples=1):
 
         image = frame.astype(np.float32) / 1023.0  # Normalize to [0, 1] range
 
-        print("image shape", image.shape)
+        print("sample " + str(sample + 1) + " of " + str(samples))
 
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
@@ -249,7 +249,7 @@ def calibrate_densitometer():
 
     well_centers = find_well_centers(image) #locate well centers
 
-    initialize_camera(1) #initialize camera with detection exposure
+    camera =initialize_camera(1) #initialize camera with detection exposure
     image = capture_image(camera, samples=5) # capture calibration image
     camera.stop()
     camera.close()
