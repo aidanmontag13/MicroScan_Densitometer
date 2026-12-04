@@ -73,7 +73,8 @@ def capture_image(camera, samples=1):
         request = camera.capture_request()
 
         try:
-            frame = request.make_array("raw")
+            raw = request.make_array("raw")
+            frame = raw.view(np.uint16).reshape(1944, 2592).copy()
             print("Shape:", frame.shape)
             print("Dtype:", frame.dtype)
             print("Size:", frame.nbytes)
@@ -81,7 +82,7 @@ def capture_image(camera, samples=1):
         finally:
             request.release()
 
-        image = frame.astype(np.float32) / 255.0  # Normalize to [0, 1] range
+        image = frame.astype(np.float32) / 1023.0  # Normalize to [0, 1] range
 
         print("image shape", image.shape)
 
