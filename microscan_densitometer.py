@@ -78,12 +78,14 @@ def capture_image(camera, samples=1):
         finally:
             request.release()
 
-        image = frame.astype(np.float32) / 4096
+        image = frame.astype(np.float32) / 4095.0  # Normalize to [0, 1] range
 
         print("image shape", image.shape)
 
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
+
+    cv2.imwrite("image.png", (denoised_image * 255).astype(np.uint8))
 
     denoised_image = linearize_frame(denoised_image)
 
