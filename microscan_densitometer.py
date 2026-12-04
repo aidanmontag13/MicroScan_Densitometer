@@ -91,7 +91,7 @@ def capture_image(camera, samples=1):
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
 
-    cv2.imwrite("image.png", (denoised_image * 255).astype(np.uint8))
+    cv2.imwrite("image.png", (raw).astype(np.uint8))
 
     denoised_image = linearize_frame(denoised_image)
 
@@ -253,21 +253,21 @@ def calibrate_densitometer(camera):
     print("image max", np.max(image))
     print("image min", np.min(image))
 
-    well_centers = find_well_centers(image) #locate well centers
+    #well_centers = find_well_centers(image) #locate well centers
 
     #visualize_centers(image, well_centers)
 
     #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE) # apply camera settings
-    image = capture_image(camera, samples=1) # capture calibration image
+    #image = capture_image(camera, samples=1) # capture calibration image
     #visulize_image(image)
 
     print("image mean", np.mean(image))
     print("image max", np.max(image))
     print("image min", np.min(image))
 
-    well_values = sample_wells(image, well_centers) #Sample values from each center
+    #well_values = sample_wells(image, well_centers) #Sample values from each center
 
-    write_calibration_csv(well_names, well_centers, well_values) # export calibration file
+    #write_calibration_csv(well_names, well_centers, well_values) # export calibration file
 
 def write_measurement_csv(filename, well_names, densities_list, timestamp_list):
     with open(filename, "w", newline="") as file:
