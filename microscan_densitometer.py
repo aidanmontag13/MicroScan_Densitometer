@@ -126,9 +126,9 @@ def find_well_centers(image):
     params.thresholdStep = 5
 
     # Blob size
-    params.filterByArea = True
-    params.minArea = 700
-    params.maxArea = 2250
+    params.filterByArea = False
+    #params.minArea = 300
+    #params.maxArea = 2000
 
     # Shape filtering
     params.filterByCircularity = True
