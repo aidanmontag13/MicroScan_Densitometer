@@ -15,7 +15,7 @@ SENSOR_HEIGHT = int(1944 / 2)
 WELL_DETECTION_EXPOSURE = -4
 WELL_SAMPLE_EXPOSURE = -3
 
-def initialize_camera():
+def initialize_camera(exposure_duration):
     camera = Picamera2()
 
     config = camera.create_still_configuration(
@@ -25,7 +25,7 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    apply_camera_settings(camera, (5))
+    apply_camera_settings(camera, exposure_duration)
     camera.start()
 
     return camera
@@ -81,8 +81,8 @@ def capture_image(camera, samples=1):
 
         print("image shape", image.shape)
 
-        #weight = 1 / (sample + 1)
-        #denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
+        weight = 1 / (sample + 1)
+        denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
         denoised_image = image.copy()
 
     cv2.imwrite("image.png", (main).astype(np.uint8))
@@ -234,33 +234,33 @@ def read_calibration_csv():
 
     return well_names, well_centers, well_values
 
-def calibrate_densitometer(camera):
+def calibrate_densitometer():
 
     well_names = read_well_names() #read well names
 
-    #apply_camera_settings(camera, WELL_DETECTION_EXPOSURE) # apply camera settings
+    camera = initialize_camera(5) #initialize camera with detection exposure
     image = capture_image(camera, samples=1) # capture calibration image
-    #visulize_image(image)
+    camera.stop()
+    camera.close()
 
     print("image mean", np.mean(image))
     print("image max", np.max(image))
     print("image min", np.min(image))
 
-    #well_centers = find_well_centers(image) #locate well centers
+    well_centers = find_well_centers(image) #locate well centers
 
-    #visualize_centers(image, well_centers)
-
-    #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE) # apply camera settings
-    #image = capture_image(camera, samples=1) # capture calibration image
-    #visulize_image(image)
+    initialize_camera(1) #initialize camera with detection exposure
+    image = capture_image(camera, samples=5) # capture calibration image
+    camera.stop()
+    camera.close()
 
     print("image mean", np.mean(image))
     print("image max", np.max(image))
     print("image min", np.min(image))
 
-    #well_values = sample_wells(image, well_centers) #Sample values from each center
+    well_values = sample_wells(image, well_centers) #Sample values from each center
 
-    #write_calibration_csv(well_names, well_centers, well_values) # export calibration file
+    write_calibration_csv(well_names, well_centers, well_values) # export calibration file
 
 def write_measurement_csv(filename, well_names, densities_list, timestamp_list):
     with open(filename, "w", newline="") as file:
