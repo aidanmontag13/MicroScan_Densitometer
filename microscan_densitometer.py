@@ -74,7 +74,9 @@ def capture_image(camera, samples=1):
 
         try:
             raw = request.make_array("raw")
+            print(np.max(raw), np.min(raw))
             frame = raw.view(np.uint16).reshape(1944, 2592).copy()
+            print(np.max(frame), np.min(frame))
             print("Shape:", frame.shape)
             print("Dtype:", frame.dtype)
             print("Size:", frame.nbytes)
