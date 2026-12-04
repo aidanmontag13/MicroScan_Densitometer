@@ -25,19 +25,19 @@ def initialize_camera():
     )
 
     camera.configure(config)
-    apply_camera_settings(camera, (0.5))
+    apply_camera_settings(camera, (5))
     camera.start()
 
     return camera
     
 def apply_camera_settings(camera, exposure_duration):
     # convert seconds to microseconds for the camera control
-    exposure_duration_ms = int(exposure_duration * 1e6)
+    exposure_duration_ms = exposure_duration * 1e6
     
     if exposure_duration <= (1 /30):
-        fps = int(30)
+        fps = 30
     else:
-        fps = int(np.floor(1 / (exposure_duration)))
+        fps = np.floor(1 / (exposure_duration))
 
     camera.set_controls(
         {
