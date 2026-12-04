@@ -57,10 +57,10 @@ def apply_camera_settings(camera, exposure_duration):
 
 def capture_image(camera, samples=1):
 
-    denoised_image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
+    denoised_image = np.zeros((SENSOR_HEIGHT / 2, SENSOR_WIDTH / 2), np.float32)
 
     for sample in range(samples):
-        image = np.zeros((SENSOR_HEIGHT, SENSOR_WIDTH), np.float32)
+        image = np.zeros((SENSOR_HEIGHT / 2, SENSOR_WIDTH / 2), np.float32)
 
         print(f"Capturing sample {sample + 1}/{samples}...")
         request = camera.capture_request()
@@ -68,13 +68,9 @@ def capture_image(camera, samples=1):
         try:
             raw = request.make_array("raw")
             main = request.make_array("main")
-            print(np.max(raw), np.min(raw))
             frame = raw.view(np.uint16).reshape(1944, 2592).copy()
-            print(np.max(frame), np.min(frame))
-            print("Shape:", frame.shape)
-            print("Dtype:", frame.dtype)
-            print("Size:", frame.nbytes)
-            print("Raw configuration:", camera.camera_configuration()["raw"])
+            frame = frame[1::2, 0::2]
+        
         finally:
             request.release()
 
