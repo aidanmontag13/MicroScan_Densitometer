@@ -80,8 +80,6 @@ def capture_image(camera, samples=1):
 
         image = frame.astype(np.float32) / 1023.0  # Normalize to [0, 1] range
 
-        print("sample " + str(sample + 1) + " of " + str(samples))
-
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
         denoised_image = image.copy()
@@ -129,8 +127,8 @@ def find_well_centers(image):
 
     # Blob size
     params.filterByArea = True
-    params.minArea = 1500
-    params.maxArea = 4500
+    params.minArea = 700
+    params.maxArea = 2250
 
     # Shape filtering
     params.filterByCircularity = True
