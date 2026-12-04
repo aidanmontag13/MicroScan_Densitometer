@@ -74,6 +74,7 @@ def capture_image(camera, samples=1):
 
         try:
             raw = request.make_array("raw")
+            main = request.make_array("main")
             print(np.max(raw), np.min(raw))
             frame = raw.view(np.uint16).reshape(1944, 2592).copy()
             print(np.max(frame), np.min(frame))
@@ -88,10 +89,11 @@ def capture_image(camera, samples=1):
 
         print("image shape", image.shape)
 
-        weight = 1 / (sample + 1)
-        denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
+        #weight = 1 / (sample + 1)
+        #denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
+        denoised_image = image.copy()
 
-    cv2.imwrite("image.png", (raw).astype(np.uint8))
+    cv2.imwrite("image.png", (main).astype(np.uint8))
 
     denoised_image = linearize_frame(denoised_image)
 
