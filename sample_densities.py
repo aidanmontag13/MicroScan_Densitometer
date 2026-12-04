@@ -11,18 +11,6 @@ def main():
         default=None,
         help="Name of the exported csv file"
     )
-    parser.add_argument(
-        "--test-duration",
-        type=float,
-        default=None,
-        help="Duration of the test in minutes"
-    )
-    parser.add_argument(
-        "--sample-interval",
-        type=float,
-        default=1.0,
-        help="Time interval between samples"
-    )
 
     args = parser.parse_args()
 
@@ -32,12 +20,7 @@ def main():
     else:
         filename = args.filename
 
-
-    if not args.test_duration:
-        md.measure_single_density(filename)
-
-    else:
-        md.measure_densities_over_time(filename, args.test_duration, args.sample_interval)
+    md.measure_single_density(filename)
 
 if __name__ == "__main__":
     main()

@@ -197,7 +197,7 @@ def calculate_densities(samples, calibration_values):
     return densities
 
 def sample_densities(well_centers, calibration_values):
-    camera = initialize_camera(1) #initialize camera with detection exposure
+    camera = initialize_camera(2) #initialize camera with detection exposure
     
     image = capture_image(camera, samples=5) # capture calibration image
 
@@ -261,7 +261,7 @@ def calibrate_densitometer():
 
     well_centers = find_well_centers(image) #locate well centers
 
-    camera =initialize_camera(1) #initialize camera with detection exposure
+    camera =initialize_camera(2) #initialize camera with detection exposure
     image = capture_image(camera, samples=5) # capture calibration image
     camera.stop()
     camera.close()
@@ -292,28 +292,3 @@ def measure_single_density(filename):
     densities = sample_densities(well_centers, calibration_values)
 
     write_measurement_csv(filename, well_names, densities)
-
-def measure_densities_over_time(filename, duration, sample_interval):
-
-    #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
-
-    duration = duration * 60 # convert from minutes to seconds
-    sample_interval = sample_interval * 60
-
-    well_names, well_centers, calibration_values = read_calibration_csv()
-
-    densities_list = []
-    timestamp_list = []
-
-    start_time = time.time()
-    interval_time = time.time()
-
-    while time.time() - start_time < duration:
-        if time.time() - interval_time >= sample_interval:
-            densities, timestamp = sample_densities(camera, well_centers, calibration_values)
-            densities_list.append(densities)
-            timestamp_list.append(timestamp)
-
-            write_measurement_csv(filename, well_names, densities_list, timestamp_list)
-
-            interval_time = time.time()
