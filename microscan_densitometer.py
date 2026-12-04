@@ -274,14 +274,14 @@ def calibrate_densitometer():
 
     write_calibration_csv(well_names, well_centers, well_values) # export calibration file
 
-def write_measurement_csv(filename, well_names, densities_list, timestamp_list):
+def write_measurement_csv(filename, well_names, densities):
     with open(filename, "w", newline="") as file:
         writer = csv.writer(file)
 
-        writer.writerow(["Well Name"] + [str(t) for t in timestamp_list])
+        writer.writerow(["Well Name"] + ["Density"])
 
-        for well_name, densities in zip(well_names, zip(*densities_list)):
-            writer.writerow([well_name] + list(densities))
+        for well_name, density in zip(well_names, densities):
+            writer.writerow([well_name, density])
 
 def measure_single_density(filename):
 
@@ -291,7 +291,7 @@ def measure_single_density(filename):
 
     densities = sample_densities(well_centers, calibration_values)
 
-    write_measurement_csv(filename, well_names, [densities])
+    write_measurement_csv(filename, well_names, densities)
 
 def measure_densities_over_time(filename, duration, sample_interval):
 
