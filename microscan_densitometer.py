@@ -94,6 +94,7 @@ def capture_image(camera, samples=1):
         denoised_image = image.copy()
 
     cv2.imwrite("image.png", (main).astype(np.uint8))
+    cv2.imwrite("image_raw.png", (image * 255).astype(np.uint8))
 
     denoised_image = linearize_frame(denoised_image)
 
