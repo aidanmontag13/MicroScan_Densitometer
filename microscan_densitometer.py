@@ -113,6 +113,8 @@ def visulize_image(image):
 def find_well_centers(image):
 
     image_8bit = (np.clip(image, 0, 1) * 255).astype(np.uint8)
+    image_8bit = cv2.blur(image_8bit, (5, 5))
+    cv2.imwrite("image_blurred.png", image_8bit)
 
     params = cv2.SimpleBlobDetector_Params()
     
