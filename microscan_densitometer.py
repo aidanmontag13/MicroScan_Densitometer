@@ -145,7 +145,7 @@ def find_well_centers(image):
         flags=cv2.CALIB_CB_SYMMETRIC_GRID,
         blobDetector=detector
     )
-    if not centers:
+    if centers is None or len(centers) == 0:
         raise ValueError(f"No Well centers found.")
         sys.exit(1)
 
