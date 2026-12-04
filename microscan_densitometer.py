@@ -2,6 +2,7 @@ import numpy as np
 import math
 import csv
 import time
+import os
 
 import cv2
 from requests import request
@@ -146,6 +147,10 @@ def find_well_centers(image):
         flags=cv2.CALIB_CB_SYMMETRIC_GRID,
         blobDetector=detector
     )
+
+    if len(centers) != 96:
+        raise ValueError(f"Expected 96 well centers, but found {len(centers)}.")
+        os.exit(1)
 
     centers_list = []
 
