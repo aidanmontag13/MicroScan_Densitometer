@@ -70,6 +70,9 @@ def capture_image(camera, samples=1):
             main = request.make_array("main")
             frame = raw.view(np.uint16).reshape(1944, 2592).copy()
             frame = frame[1::2, 0::2]
+
+            print("frame max", np.max(frame))
+            print("frame min", np.min(frame))
         
         finally:
             request.release()
