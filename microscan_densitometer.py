@@ -48,7 +48,6 @@ def apply_camera_settings(camera, exposure_duration):
             "ColourGains": (1.0, 1.0),
             "AnalogueGain": 1.0,
             "NoiseReductionMode": 0,
-            "SyncMode": controls.rpi.SyncModeEnum.Server,
             "FrameRate": fps,
             }
         )
@@ -73,7 +72,7 @@ def capture_image(camera, samples=1):
 
         print(f"Capturing sample {sample + 1}/{samples}...")
         request = camera.capture_request()
-        
+
         try:
             frame = request.make_array("raw").view(np.uint16).copy()
         finally:
@@ -239,20 +238,24 @@ def calibrate_densitometer(camera):
     well_names = read_well_names() #read well names
 
     #apply_camera_settings(camera, WELL_DETECTION_EXPOSURE) # apply camera settings
-    image = capture_image(camera, samples=30) # capture calibration image
-    visulize_image(image)
+    image = capture_image(camera, samples=10) # capture calibration image
+    #visulize_image(image)
 
     print("image mean", np.mean(image))
+    print("image max", np.max(image))
+    print("image min", np.min(image))
 
     well_centers = find_well_centers(image) #locate well centers
 
-    visualize_centers(image, well_centers)
+    #visualize_centers(image, well_centers)
 
     #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE) # apply camera settings
     image = capture_image(camera, samples=30) # capture calibration image
-    visulize_image(image)
+    #visulize_image(image)
 
     print("image mean", np.mean(image))
+    print("image max", np.max(image))
+    print("image min", np.min(image))
 
     well_values = sample_wells(image, well_centers) #Sample values from each center
 
