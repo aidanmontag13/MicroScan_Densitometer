@@ -230,15 +230,16 @@ def plot_densities(well_names, densities):
 
     fig, ax = plt.subplots(figsize=(12, 6))
 
-    ax.plot(well_names, densities, color='blue', marker='o', linestyle='None')
+    ax.scatter(well_names, densities, color='blue', marker='o')
+
+    ax.set_xticks(range(len(well_names)))
+    ax.set_xticklabels(well_names, rotation=90)
 
     ax.set_xlabel('Well Names')
     ax.set_ylabel('Densities')
     ax.set_title('Well Densities')
 
     ax.set_ylim(0, 1)
-
-    ax.tick_params(axis='x', labelrotation=90)
 
     fig.tight_layout()
 
