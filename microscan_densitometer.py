@@ -230,7 +230,7 @@ def plot_densities(well_names, densities):
 
     fig, ax = plt.subplots(figsize=(12, 6))
 
-    ax.plot(well_names, densities, color='blue', marker='o', linewidth=1)
+    ax.plot(well_names, densities, color='blue', marker='o', linestyle='None')
 
     ax.set_xlabel('Well Names')
     ax.set_ylabel('Densities')
