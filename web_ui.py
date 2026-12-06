@@ -67,7 +67,7 @@ def index():
     return render_template("index.html")
 
 @app.route("/run-calibrate", methods=["POST"])
-def run_functions():
+def run_calibrate():
     log_lines.clear()
 
     buffer = io.StringIO()
