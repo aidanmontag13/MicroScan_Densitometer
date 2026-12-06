@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MicroScan Densitometer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div id="screen">
+    <h1 id="title">MicroScan Densitometer</h1>
+
+    <button class="btn" id="calibrate-btn" style="left:126px; top:201px;">Calibrate Densitometer</button>
+    <button class="btn" id="sample-btn" style="left:126px; top:621px;">Sample Densities</button>
+
+    <div id="divider"></div>
+
+    <div id="file-row">
+      <label for="filename">File Name:</label>
+      <input type="text" id="filename">
+    </div>
+
+    <div class="panel" id="readout" style="left:664px; top:52px;"></div>
+    <div class="panel" id="log" style="left:664px; top:430px;"></div>
+  </div>
+
+  <script>
+    const readout = document.getElementById("readout");
+    const log = document.getElementById("log");
+
+    async function post(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body || {})
+      });
+      return res.json();
+    }
+
+    function addLog(text) {
+      log.innerHTML += `<div>${text}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    document.getElementById("calibrate-btn").onclick = async () => {
+      addLog("Calibrating...");
+      const data = await post("/api/calibrate");
+      addLog(data.message);
+    };
+
+    document.getElementById("sample-btn").onclick = async () => {
+      const filename = document.getElementById("filename").value;
+      addLog("Sampling...");
+      const data = await post("/api/sample", {filename});
+      addLog(data.message);
+      if (data.densities) readout.textContent = data.densities.join("  |  ");
+    };
+  </script>
+</body>
+</html>

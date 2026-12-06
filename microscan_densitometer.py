@@ -5,9 +5,10 @@ import time
 import sys
 
 import cv2
-from requests import request
 
 from picamera2 import Picamera2
+
+import matplotlib.pyplot as plt
 
     
 SENSOR_WIDTH = int(2592 / 2)
@@ -89,25 +90,15 @@ def capture_image(camera, samples=1):
 
     return denoised_image
 
-def visualize_centers(image, centers):
+def visualize_sample(image, centers):
     color_image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
     
     for center in centers:
         cv2.circle(color_image, (center), 15, (0, 0, 255), thickness=5)
 
-    color_image = cv2.resize(color_image, (1296,972))
-    
-    cv2.imshow("frame", color_image)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+    visualization = cv2.resize(color_image, (1296,972))
 
-def visulize_image(image):
-
-    resized_image = cv2.resize(image, (720,480))
-    
-    cv2.imshow("frame", resized_image)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+    return visualization
 
 
 def find_well_centers(image):
@@ -196,20 +187,6 @@ def calculate_densities(samples, calibration_values):
 
     return densities
 
-def sample_densities(well_centers, calibration_values):
-    camera = initialize_camera(1) #initialize camera with detection exposure
-    
-    image = capture_image(camera, samples=5) # capture calibration image
-
-    camera.stop()
-    camera.close()
-    
-    well_values = sample_wells(image, well_centers) #Sample values from each center
-
-    well_densities = calculate_densities(well_values, calibration_values)
-
-    return well_densities
-
 def read_well_names():
     with open("resources/well_names.csv", "r", newline="") as file:
         reader = csv.reader(file)
@@ -246,6 +223,25 @@ def read_calibration_csv():
 
     return well_names, well_centers, well_values
 
+def plot_densities(well_names, densities):
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+
+    ax.bar(well_names, densities, color='blue')
+    ax.set_xlabel('Well Names')
+    ax.set_ylabel('Densities')
+    ax.set_title('Well Densities')
+    ax.tick_params(axis='x', labelrotation=90)
+
+    fig.tight_layout()
+
+    fig.canvas.draw()
+    plt_img = np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy()
+
+    plt.close(fig)
+
+    return plt_img
+
 def calibrate_densitometer():
 
     well_names = read_well_names() #read well names
@@ -255,10 +251,6 @@ def calibrate_densitometer():
     camera.stop()
     camera.close()
 
-    print("image mean", np.mean(image))
-    print("image max", np.max(image))
-    print("image min", np.min(image))
-
     well_centers = find_well_centers(image) #locate well centers
 
     camera =initialize_camera(1) #initialize camera with detection exposure
@@ -266,29 +258,32 @@ def calibrate_densitometer():
     camera.stop()
     camera.close()
 
-    print("image mean", np.mean(image))
-    print("image max", np.max(image))
-    print("image min", np.min(image))
-
     well_values = sample_wells(image, well_centers) #Sample values from each center
 
     write_calibration_csv(well_names, well_centers, well_values) # export calibration file
 
-def write_measurement_csv(filename, well_names, densities):
-    with open(filename, "w", newline="") as file:
-        writer = csv.writer(file)
+    wells_visualization = visualize_sample(image, well_centers)
 
-        writer.writerow(["Well Name"] + ["Density"])
+    return wells_visualization
 
-        for well_name, density in zip(well_names, densities):
-            writer.writerow([well_name, density])
 
-def measure_single_density(filename):
-
-    #apply_camera_settings(camera, WELL_SAMPLE_EXPOSURE)
+def sample_densities():
 
     well_names, well_centers, calibration_values = read_calibration_csv()
 
-    densities = sample_densities(well_centers, calibration_values)
+    camera = initialize_camera(1) #initialize camera with detection exposure
+    
+    image = capture_image(camera, samples=5) # capture calibration image
 
-    write_measurement_csv(filename, well_names, densities)
+    camera.stop()
+    camera.close()
+
+    well_values = sample_wells(image, well_centers) #Sample values from each center
+
+    well_densities = calculate_densities(well_values, calibration_values)
+
+    visualization = visualize_sample(image, well_centers)
+
+    graph = plot_densities(well_names, well_densities)
+
+    return well_names, well_densities, visualization, graph

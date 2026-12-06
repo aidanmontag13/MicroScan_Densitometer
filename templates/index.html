@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MicroScan Densitometer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter&family=Jersey+25&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div id="screen">
+    <h1 id="title">MicroScan Densitometer</h1>
+
+    <button class="btn" id="calibrate-btn">Calibrate Densitometer</button>
+    <button class="btn" id="sample-btn">Sample Densities</button>
+
+    <div class="line" id="line-1"></div>
+    <div class="line" id="line-2"></div>
+    <div class="line" id="line-3"></div>
+    <div class="line" id="line-v"></div>
+
+    <div id="file-row">
+      <label for="filename">File Name:</label>
+      <input type="text" id="filename">
+    </div>
+
+    <div class="panel" id="panel-top"><img id="image-box" alt=""></div>
+    <div class="panel" id="panel-bottom"><img id="graph-box" alt=""></div>
+
+    <div id="output-box"></div>
+  </div>
+
+  <script>
+    const screenEl = document.getElementById("screen");
+    const BASE_W = 1580, BASE_H = 832;
+
+    function fitScreen() {
+      const scale = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+      screenEl.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+
+    const outputBox = document.getElementById("output-box");
+    const imageBox = document.getElementById("image-box");
+    const graphBox = document.getElementById("graph-box");
+
+    document.getElementById("calibrate-btn").addEventListener("click", async () => {
+      const res = await fetch("/run-calibrate", { method: "POST" });
+      const data = await res.json();
+
+      outputBox.textContent += data.output;
+      outputBox.scrollTop = outputBox.scrollHeight;
+
+      if (data.image) {
+        imageBox.src = "data:image/png;base64," + data.image;
+        imageBox.style.display = "block";
+      }
+    });
+
+    document.getElementById("sample-btn").addEventListener("click", async () => {
+      const res = await fetch("/run-sample", { method: "POST" });
+      const data = await res.json();
+
+      outputBox.textContent += data.output;
+      outputBox.scrollTop = outputBox.scrollHeight;
+
+      if (data.image) {
+        imageBox.src = "data:image/png;base64," + data.image;
+        imageBox.style.display = "block";
+      }
+
+      if (data.graph) {
+        graphBox.src = "data:image/png;base64," + data.graph;
+        graphBox.style.display = "block";
+      }
+
+      const name = document.getElementById("filename").value.trim() || "measurement";
+      const a = document.createElement("a");
+      a.href = "/download/measurement.csv";
+      a.download = name.endsWith(".csv") ? name : name + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    window.addEventListener("resize", fitScreen);
+    fitScreen();
+  </script>
+</body>
+</html>

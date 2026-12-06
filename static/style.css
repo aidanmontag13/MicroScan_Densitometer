@@ -1,0 +1,122 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #222;
+  overflow: hidden;
+}
+
+#screen {
+  width: 1580px;
+  height: 832px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center center;
+  background: #222;
+  overflow: hidden;
+  font-family: "Jersey 25", system-ui, sans-serif;
+}
+
+/* Title */
+#title {
+  position: absolute;
+  left: 14px; top: 44px;
+  width: 659px; height: 44px;
+  margin: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  text-align: center;
+  color: white;
+  font-size: 58px; font-weight: 400;
+}
+
+/* Buttons */
+.btn {
+  position: absolute;
+  left: 126px;
+  width: 419px; height: 64px;
+  box-sizing: border-box;
+  background: #ED680F;
+  color: white;
+  font: 400 32px "Jersey 25", system-ui, sans-serif;
+  border: 2px solid black;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.btn:active { filter: brightness(0.85); }
+#calibrate-btn { top: 147px; }
+#sample-btn    { top: 363px; }
+
+/* Divider lines */
+.line {
+  position: absolute;
+  height: 5px;
+  background: #D9D9D9;
+  border-radius: 5px;
+}
+#line-1 { width: 534px; left: 75px; top: 115px; }
+#line-2 { width: 534px; left: 69px; top: 238px; }
+#line-3 { width: 534px; left: 69px; top: 459px; }
+#line-v {
+  width: 720px;
+  left: 640px; top: 74px;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}
+
+/* File name row */
+#file-row {
+  position: absolute;
+  left: 96px; top: 284px;
+  display: flex; align-items: center; gap: 7px;
+}
+#file-row label {
+  width: 132px; height: 48px;
+  display: flex; align-items: center;
+  color: white;
+  font-size: 32px;
+}
+#file-row input {
+  width: 336px; height: 42px;
+  box-sizing: border-box;
+  border: none; border-radius: 10px;
+  padding: 0 10px;
+  font: 400 24px "Jersey 25", system-ui, sans-serif;
+}
+
+/* Right-hand gray panels */
+.panel {
+  position: absolute;
+  left: 681px;
+  width: 830px; height: 355px;
+  background: #D9D9D9;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#panel-top    { top: 52px;  background: #000; }
+#panel-bottom { top: 434px; background: #fff; }
+
+#image-box, #graph-box {
+  display: none;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Output box */
+#output-box {
+  position: absolute;
+  left: 63px; top: 496px;
+  width: 546px; height: 295px;
+  box-sizing: border-box;
+  padding: 16px 33px;
+  background: black;
+  border-radius: 20px;
+  overflow-y: auto;
+  color: #ffffff;
+  font: 400 12px "Geist Mono", monospace;
+  white-space: pre-wrap;     /* keeps newlines from print() */
+}
