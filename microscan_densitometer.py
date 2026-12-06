@@ -91,7 +91,8 @@ def capture_image(camera, samples=1):
     return denoised_image
 
 def visualize_sample(image, centers):
-    color_image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+    image_8bit = (np.clip(image, 0, 1) * 255).astype(np.uint8)
+    color_image = cv2.cvtColor(image_8bit, cv2.COLOR_GRAY2BGR)
     
     for center in centers:
         cv2.circle(color_image, (center), 15, (0, 0, 255), thickness=5)
@@ -227,10 +228,14 @@ def plot_densities(well_names, densities):
 
     fig, ax = plt.subplots(figsize=(12, 6))
 
-    ax.bar(well_names, densities, color='blue')
+    ax.plot(well_names, densities, color='blue', marker='o', linewidth=1)
+
     ax.set_xlabel('Well Names')
     ax.set_ylabel('Densities')
     ax.set_title('Well Densities')
+
+    ax.set_ylim(-1, 0)
+
     ax.tick_params(axis='x', labelrotation=90)
 
     fig.tight_layout()
@@ -243,47 +248,66 @@ def plot_densities(well_names, densities):
     return plt_img
 
 def calibrate_densitometer():
+    print("Beginning densitometer calibration...")
+    print("locating well centers...")
 
     well_names = read_well_names() #read well names
 
+    print("Starting Camera")
     camera = initialize_camera(5) #initialize camera with detection exposure
+    print("Capturing well image")
     image = capture_image(camera, samples=1) # capture calibration image
+    print("closing camera")
     camera.stop()
     camera.close()
 
+    print("Finding well centers")
     well_centers = find_well_centers(image) #locate well centers
+    print("well centers found:")
 
+    print("restarting camera for sampling")
     camera =initialize_camera(1) #initialize camera with detection exposure
+    print("Capturing calibration image")
     image = capture_image(camera, samples=5) # capture calibration image
+    print("closing camera")
     camera.stop()
     camera.close()
 
+    print("Sampling well values")
     well_values = sample_wells(image, well_centers) #Sample values from each center
 
+    print("Saving Calibration CSV")
     write_calibration_csv(well_names, well_centers, well_values) # export calibration file
 
     wells_visualization = visualize_sample(image, well_centers)
+    print("Calibration complete")
 
     return wells_visualization
 
 
 def sample_densities():
-
+    print("Beginning densitometer sampling...")
     well_names, well_centers, calibration_values = read_calibration_csv()
 
+    print("Starting Camera")
     camera = initialize_camera(1) #initialize camera with detection exposure
-    
+
+    print("Capturing sample image")
     image = capture_image(camera, samples=5) # capture calibration image
 
+    print("closing camera")
     camera.stop()
     camera.close()
 
+    print("Sampling well values")
     well_values = sample_wells(image, well_centers) #Sample values from each center
-
+    print("Calculating densities")
     well_densities = calculate_densities(well_values, calibration_values)
 
     visualization = visualize_sample(image, well_centers)
 
     graph = plot_densities(well_names, well_densities)
+
+    print("Sampling complete")
 
     return well_names, well_densities, visualization, graph
