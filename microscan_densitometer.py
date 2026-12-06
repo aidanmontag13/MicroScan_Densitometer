@@ -236,7 +236,7 @@ def plot_densities(well_names, densities):
     ax.set_ylabel('Densities')
     ax.set_title('Well Densities')
 
-    ax.set_ylim(-1, 0)
+    ax.set_ylim(0, 1)
 
     ax.tick_params(axis='x', labelrotation=90)
 
