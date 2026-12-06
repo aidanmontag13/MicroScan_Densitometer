@@ -58,18 +58,41 @@
       }
     });
 
-    document.getElementById("sample-btn").addEventListener("click", async () => {
-      const res = await fetch("/run-sample", { method: "POST" });
-      const data = await res.json();
+    async function runWithLog(url) {
+      let since = (await (await fetch("/log?since=999999999")).json()).next;
 
-      outputBox.textContent += data.output;
-      outputBox.scrollTop = outputBox.scrollHeight;
+      async function pollLog() {
+        const r = await fetch(`/log?since=${since}`);
+        const d = await r.json();
+        since = d.next;
+        if (d.lines.length) {
+          outputBox.textContent += d.lines.join("");
+          outputBox.scrollTop = outputBox.scrollHeight;
+        }
+      }
+
+      const timer = setInterval(pollLog, 300);
+      let data = null;
+      try {
+        const res = await fetch(url, { method: "POST" });
+        data = await res.json();
+      } catch (e) {
+        outputBox.textContent += "Request failed\n";
+      }
+      clearInterval(timer);
+      await pollLog();   // grab any final lines
+
+      return data;
+    }
+
+    document.getElementById("sample-btn").addEventListener("click", async () => {
+      const data = await runWithLog("/run-sample");
+      if (!data || data.status !== "ok") return;
 
       if (data.image) {
         imageBox.src = "data:image/png;base64," + data.image;
         imageBox.style.display = "block";
       }
-
       if (data.graph) {
         graphBox.src = "data:image/png;base64," + data.graph;
         graphBox.style.display = "block";

@@ -1,3 +1,4 @@
+import matplotlib
 import numpy as np
 import math
 import csv
@@ -8,6 +9,8 @@ import cv2
 
 from picamera2 import Picamera2
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
     
@@ -83,7 +86,6 @@ def capture_image(camera, samples=1):
 
         weight = 1 / (sample + 1)
         denoised_image = cv2.addWeighted(image, weight, denoised_image, (1 - weight), 0)
-        denoised_image = image.copy()
 
     cv2.imwrite("image.png", (main).astype(np.uint8))
     cv2.imwrite("image_raw.png", (image * 255).astype(np.uint8))
@@ -247,67 +249,70 @@ def plot_densities(well_names, densities):
 
     return plt_img
 
-def calibrate_densitometer():
-    print("Beginning densitometer calibration...")
-    print("locating well centers...")
+def log(msg, log_lines):
+    log_lines.append(msg + "\n")
+
+def calibrate_densitometer(log_lines):
+    log("Beginning densitometer calibration...", log_lines)
+    log("locating well centers...", log_lines)
 
     well_names = read_well_names() #read well names
 
-    print("Starting Camera")
+    log("Starting Camera", log_lines)
     camera = initialize_camera(5) #initialize camera with detection exposure
-    print("Capturing well image")
+    log("Capturing well image", log_lines)
     image = capture_image(camera, samples=1) # capture calibration image
-    print("closing camera")
+    log("closing camera", log_lines)
     camera.stop()
     camera.close()
 
-    print("Finding well centers")
+    log("Finding well centers", log_lines)
     well_centers = find_well_centers(image) #locate well centers
-    print("well centers found:")
+    log("well centers found:", log_lines)
 
-    print("restarting camera for sampling")
+    log("restarting camera for sampling", log_lines)
     camera =initialize_camera(1) #initialize camera with detection exposure
-    print("Capturing calibration image")
+    log("Capturing calibration image", log_lines)
     image = capture_image(camera, samples=5) # capture calibration image
-    print("closing camera")
+    log("closing camera", log_lines)
     camera.stop()
     camera.close()
 
-    print("Sampling well values")
+    log("Sampling well values", log_lines)
     well_values = sample_wells(image, well_centers) #Sample values from each center
 
-    print("Saving Calibration CSV")
+    log("Saving Calibration CSV", log_lines)
     write_calibration_csv(well_names, well_centers, well_values) # export calibration file
 
     wells_visualization = visualize_sample(image, well_centers)
-    print("Calibration complete")
+    log("Calibration complete", log_lines)
 
     return wells_visualization
 
 
-def sample_densities():
-    print("Beginning densitometer sampling...")
+def sample_densities(log_lines):
+    log("Beginning densitometer sampling...", log_lines)
     well_names, well_centers, calibration_values = read_calibration_csv()
 
-    print("Starting Camera")
+    log("Starting Camera", log_lines)
     camera = initialize_camera(1) #initialize camera with detection exposure
 
-    print("Capturing sample image")
+    log("Capturing sample image", log_lines)
     image = capture_image(camera, samples=5) # capture calibration image
 
-    print("closing camera")
+    log("closing camera", log_lines)
     camera.stop()
     camera.close()
 
-    print("Sampling well values")
+    log("Sampling well values", log_lines)
     well_values = sample_wells(image, well_centers) #Sample values from each center
-    print("Calculating densities")
+    log("Calculating densities", log_lines)
     well_densities = calculate_densities(well_values, calibration_values)
 
     visualization = visualize_sample(image, well_centers)
 
     graph = plot_densities(well_names, well_densities)
 
-    print("Sampling complete")
+    log("Sampling complete", log_lines)
 
     return well_names, well_densities, visualization, graph

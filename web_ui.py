@@ -4,6 +4,7 @@ import base64
 
 from flask import Flask, render_template, jsonify
 from flask import Response
+from flask import request
 
 import csv, io
 
@@ -41,6 +42,16 @@ app = Flask(__name__)
 
 latest_csv = None
 
+log_lines = []
+
+def log(msg):
+    log_lines.append(msg + "\n")
+
+@app.route("/log")
+def get_log():
+    since = int(request.args.get("since", 0))
+    return jsonify(lines=log_lines[since:], next=len(log_lines))
+
 @app.route("/download/measurement.csv")
 def download_csv():
     if latest_csv is None:
@@ -57,9 +68,11 @@ def index():
 
 @app.route("/run-calibrate", methods=["POST"])
 def run_functions():
+    log_lines.clear()
+
     buffer = io.StringIO()
     with redirect_stdout(buffer):
-        image = md.calibrate_densitometer()
+        image = md.calibrate_densitometer(log_lines)
 
     image_b64 = None
     if image is not None:
@@ -73,10 +86,11 @@ def run_functions():
 def run_sample():
 
     global latest_csv
+    log_lines.clear()
 
     buffer = io.StringIO()
     with redirect_stdout(buffer):
-        well_names, densities, image, graph = md.sample_densities()
+        well_names, densities, image, graph = md.sample_densities(log_lines)
 
     image_b64 = None
     if image is not None:
